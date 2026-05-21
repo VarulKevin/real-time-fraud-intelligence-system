@@ -1,0 +1,56 @@
+services:
+
+  jobmanager:
+    build: .
+    container_name: jobmanager
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+
+      PYFLINK_CLIENT_EXECUTABLE: /usr/bin/python3
+      PYTHON_EXECUTABLE: /usr/bin/python3
+
+    volumes:
+      - ./jobs:/opt/flink/jobs
+
+  taskmanager-1:
+    build: .
+    container_name: taskmanager-1
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+
+      PYFLINK_CLIENT_EXECUTABLE: /usr/bin/python3
+      PYTHON_EXECUTABLE: /usr/bin/python3
+
+    volumes:
+      - ./jobs:/opt/flink/jobs
+
+  taskmanager-2:
+    build: .
+    container_name: taskmanager-2
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+
+      PYFLINK_CLIENT_EXECUTABLE: /usr/bin/python3
+      PYTHON_EXECUTABLE: /usr/bin/python3
+
+    volumes:
+      - ./jobs:/opt/flink/jobs
+
+networks:
+  default:
+    name: bigd-network
+    external: true
